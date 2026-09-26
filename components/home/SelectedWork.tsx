@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
@@ -26,7 +25,6 @@ export function SelectedWork({ caseStudySlugs = [] }: SelectedWorkProps) {
 
   return (
     <section id="work" className="py-28 md:py-40 relative">
-      <CursorPreview activeMark={hoveredMark} />
       <div className="shell">
         <SectionHeader
           index="01"
@@ -46,13 +44,7 @@ export function SelectedWork({ caseStudySlugs = [] }: SelectedWorkProps) {
 
         <div className="grid gap-6">
           {items.map((p, idx) => (
-            <WorkRow
-              key={p.slug}
-              project={p}
-              index={idx}
-              hasCaseStudy={caseStudySet.has(p.slug)}
-              onHover={setHoveredMark}
-            />
+            <WorkRow key={p.slug} project={p} index={idx} />
           ))}
         </div>
       </div>
@@ -63,20 +55,9 @@ export function SelectedWork({ caseStudySlugs = [] }: SelectedWorkProps) {
 interface WorkRowProps {
   project: Project;
   index: number;
-  hasCaseStudy: boolean;
-  onHover: (mark: string | null) => void;
 }
 
-function WorkRow({ project, index, hasCaseStudy, onHover }: WorkRowProps) {
-  // A case study wins when it exists; otherwise fall back to wherever the
-  // project actually lives (repo or live demo) rather than a page that
-  // isn't written yet. If neither exists, the row still shows and still
-  // previews on hover — it just isn't a link.
-  const href = hasCaseStudy
-    ? `/work/${project.slug}`
-    : project.demoUrl ?? project.github ?? null;
-  const isExternal = !hasCaseStudy && !!href;
-
+function WorkRow({ project, index }: WorkRowProps) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 40 }}
@@ -85,14 +66,8 @@ function WorkRow({ project, index, hasCaseStudy, onHover }: WorkRowProps) {
       transition={{ duration: 0.9, delay: index * 0.08, ease: [0.16, 1, 0.3, 1] }}
     >
       <Link
-        href={href ?? "#"}
-        target={isExternal ? "_blank" : undefined}
-        rel={isExternal ? "noreferrer" : undefined}
-        aria-disabled={href ? undefined : true}
-        onClick={href ? undefined : (e) => e.preventDefault()}
+        href={`/work/${project.slug}`}
         className="group relative block border-t border-[var(--color-hairline)] last:border-b py-8 md:py-12 transition-colors"
-        onMouseEnter={() => project.mark && onHover(project.mark)}
-        onMouseLeave={() => onHover(null)}
       >
         <div className="grid md:grid-cols-12 gap-6 md:gap-8 items-baseline">
           <span className="md:col-span-1 log-val tabular-nums">
