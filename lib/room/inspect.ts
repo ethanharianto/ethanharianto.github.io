@@ -7,7 +7,7 @@ export type ViewEvent = { type: "open"; id: string } | { type: "close" } | { typ
 export function step(v: View, e: ViewEvent): View {
   switch (e.type) {
     case "open":
-      return v.mode === "open" && v.id === e.id ? v : { mode: "going", id: e.id };
+      return (v.mode === "open" || v.mode === "going") && v.id === e.id ? v : { mode: "going", id: e.id };
     case "close":
       return v.mode === "idle" || v.mode === "returning" ? v : { mode: "returning", id: v.id };
     case "arrived":

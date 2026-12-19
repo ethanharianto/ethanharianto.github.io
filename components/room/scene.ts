@@ -353,7 +353,8 @@ export function createRoom(o: RoomOptions): RoomHandle {
         : z < -20
           ? skylineTex(seed, { minH: 120, maxH: 300, minW: 50, maxW: 140 }, lit, tone, 0.7)
           : skylineTex(seed, { minH: 200, maxH: 300, minW: 160, maxW: 320 }, lit, tone);
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, transparent: true, color: new THREE.Color().setScalar(b) }));
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), // opaque with a cutout, so the rain glass (which refracts opaque things only) still shows the city
+      new THREE.MeshBasicMaterial({ map: tex, alphaTest: 0.5, color: new THREE.Color().setScalar(b) }));
     m.position.set(0, h / 2 - (z < -50 ? 8 : z < -20 ? 12 : 8), z);
     outside.add(m);
   }
@@ -750,6 +751,7 @@ export function createRoom(o: RoomOptions): RoomHandle {
   const photoMat = std("#1b1d22", 0.6);
   if (o.portrait)
     new THREE.TextureLoader().load(o.portrait, (tx) => {
+      if (disposed) return tx.dispose();
       tx.colorSpace = THREE.SRGBColorSpace;
       photoMat.map = tx;
       photoMat.color.set("#ffffff");
@@ -1037,6 +1039,8 @@ export function createRoom(o: RoomOptions): RoomHandle {
   el2.addEventListener("pointerdown", onDown);
   el2.addEventListener("pointerup", onUp);
   el2.addEventListener("pointerleave", onLeave);
+  const onCancel = () => (down = null);
+  el2.addEventListener("pointercancel", onCancel);
 
   /* debug view */
   let debug = false;
@@ -1077,6 +1081,7 @@ export function createRoom(o: RoomOptions): RoomHandle {
   }
 
   /* the loop: paused when hidden or scrolled away */
+  let disposed = false;
   let running = false,
     raf = 0,
     last = 0,
@@ -1084,6 +1089,7 @@ export function createRoom(o: RoomOptions): RoomHandle {
     visible = true,
     first = true;
   function tick(now: number) {
+    if (disposed) return;
     raf = requestAnimationFrame(tick);
     const dt = Math.min(0.1, (now - (last || now)) / 1000);
     last = now;
@@ -1102,6 +1108,7 @@ export function createRoom(o: RoomOptions): RoomHandle {
     writeDebug(now);
   }
   const sync = () => {
+    if (disposed) return;
     const should = visible && document.visibilityState === "visible";
     if (should && !running) {
       running = true;
@@ -1146,6 +1153,7 @@ export function createRoom(o: RoomOptions): RoomHandle {
     setDebug,
     state: (s) => (viewState = s),
     dispose() {
+      disposed = true;
       running = false;
       cancelAnimationFrame(raf);
       ro.disconnect();
@@ -1155,6 +1163,7 @@ export function createRoom(o: RoomOptions): RoomHandle {
       el2.removeEventListener("pointerdown", onDown);
       el2.removeEventListener("pointerup", onUp);
       el2.removeEventListener("pointerleave", onLeave);
+      el2.removeEventListener("pointercancel", onCancel);
       scene.traverse((m) => {
         const mesh = m as THREE.Mesh;
         mesh.geometry?.dispose();
@@ -1165,8 +1174,11 @@ export function createRoom(o: RoomOptions): RoomHandle {
         }
       });
       env.dispose();
+      for (const pass of composer.passes) pass.dispose();
       composer.dispose();
       rt.dispose();
+      spot.shadow.dispose();
+      renderer.forceContextLoss();
       renderer.dispose();
       renderer.domElement.remove();
     },

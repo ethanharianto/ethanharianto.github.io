@@ -28,7 +28,9 @@ const nycTime = (ms: number) =>
 function unsupported(): string | null {
   const nav = navigator as Navigator & { deviceMemory?: number };
   if (nav.deviceMemory !== undefined && nav.deviceMemory < 4) return "low-memory";
-  if (!document.createElement("canvas").getContext("webgl2")) return "no-webgl2";
+  const probe = document.createElement("canvas").getContext("webgl2");
+  if (!probe) return "no-webgl2";
+  probe.getExtension("WEBGL_lose_context")?.loseContext();
   return null;
 }
 
@@ -49,6 +51,8 @@ export function Room({ caseStudies }: { caseStudies: string[] }) {
   const weatherP = useRef<Promise<WeatherReport | null>>(Promise.resolve(null));
 
   const openId = (view.mode === "going" || view.mode === "open" ? view.id : null) as ObjectId | null;
+  const openIdRef = useRef(openId);
+  openIdRef.current = openId;
 
   // weather and clock for the window
   useEffect(() => {
@@ -84,7 +88,8 @@ export function Room({ caseStudies }: { caseStudies: string[] }) {
           host: host.current,
           debugEl: debugEl.current!,
           reduced: matchMedia("(prefers-reduced-motion: reduce)").matches,
-          weather: precipitation(report, Date.now()),
+          // ?weather=rain|snow|none previews a sky, for testing
+          weather: (new URLSearchParams(location.search).get("weather") as "rain" | "snow" | "none" | null) ?? precipitation(report, Date.now()),
           night: nightness(nycHour(Date.now())),
           books: room.books.map((b) => ({ title: b.title, author: b.author, note: b.note.text })),
           records: room.records.map((r) => r.artist),
@@ -105,6 +110,7 @@ export function Room({ caseStudies }: { caseStudies: string[] }) {
           },
         });
         setMode("live");
+        if (openIdRef.current) handle.current.focus(openIdRef.current, matchMedia("(min-width: 900px)").matches ? PANEL_PX : 0);
       } catch (err) {
         console.error("The room could not be built; showing the still.", err);
         if (!cancelled) setMode("still");
@@ -119,7 +125,8 @@ export function Room({ caseStudies }: { caseStudies: string[] }) {
   }, [now === null]);
 
   function open(id: ObjectId, from: HTMLElement | null) {
-    opener.current = from ?? (document.activeElement as HTMLElement | null);
+    // opened from the canvas: return focus to the matching dock button
+    opener.current = from ?? document.querySelector<HTMLElement>(`.room-dock [data-id="${id}"]`);
     dispatch({ type: "open", id });
   }
 
@@ -197,7 +204,7 @@ export function Room({ caseStudies }: { caseStudies: string[] }) {
 
       <nav className="room-dock" aria-label="Things in the room">
         {OBJECTS.map((o) => (
-          <button key={o.id} type="button" aria-pressed={openId === o.id} onClick={(e) => (openId === o.id ? dispatch({ type: "close" }) : open(o.id, e.currentTarget))}>
+          <button key={o.id} type="button" data-id={o.id} aria-pressed={openId === o.id} onClick={(e) => (openId === o.id ? dispatch({ type: "close" }) : open(o.id, e.currentTarget))}>
             {o.label}
           </button>
         ))}
@@ -209,7 +216,7 @@ export function Room({ caseStudies }: { caseStudies: string[] }) {
       </nav>
 
       {openId ? (
-        <div ref={panel} className="room-panel" tabIndex={-1} role="dialog" aria-modal="false" aria-labelledby="room-panel-title">
+        <div ref={panel} className="room-panel" data-lenis-prevent tabIndex={-1} role="dialog" aria-modal="false" aria-labelledby="room-panel-title">
           <button type="button" className="room-close" onClick={() => dispatch({ type: "close" })} aria-label="Back to the room">
             <X size={18} aria-hidden /> <span>Esc</span>
           </button>

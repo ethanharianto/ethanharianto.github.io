@@ -739,6 +739,7 @@ html.lenis {
 }
 .room-canvas canvas {
   display: block;
+  touch-action: pan-y;
   width: 100%;
   height: 100%;
 }
@@ -796,6 +797,13 @@ html.lenis {
 }
 .room[data-open] .room-overlay {
   opacity: 0;
+  visibility: hidden;
+}
+@media (min-width: 900px) {
+  /* sit centred in the part of the room the panel leaves visible */
+  .room[data-open] .room-dock {
+    left: calc(50% - 220px);
+  }
 }
 .room-where {
   font-family: var(--font-mono);

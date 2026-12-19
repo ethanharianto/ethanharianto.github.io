@@ -97,3 +97,7 @@ test("frame stats report fps and percentiles over the window", () => {
   for (let k = 0; k < 10; k++) s.push(16);
   assert.equal(s.p95, 16);
 });
+test("opening the object already on its way there does not restart the move", () => {
+  const v: View = { mode: "going", id: "books" };
+  assert.equal(step(v, { type: "open", id: "books" }), v);
+});
