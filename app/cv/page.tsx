@@ -3,6 +3,7 @@ import { Download, Mail, ArrowUpRight } from "lucide-react";
 
 import { experience } from "@/lib/experience";
 import { site } from "@/lib/site";
+import { LineBullet } from "@/components/ui/LineBullet";
 
 export const metadata: Metadata = {
   title: "CV",
@@ -68,9 +69,9 @@ export default function CvPage() {
     <div className="shell pt-40 pb-20">
       <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-8 mb-16">
         <div className="max-w-3xl">
-          <p className="log mb-5">
-            <span className="text-[var(--color-accent)]">Document</span> &nbsp; /cv
-          </p>
+          <p className="sign-type mb-5">
+          <LineBullet /> Document · /cv
+        </p>
           <h1 className="display text-[clamp(48px,9vw,128px)] text-[var(--color-ink)]">
             Ethan Harianto.
           </h1>

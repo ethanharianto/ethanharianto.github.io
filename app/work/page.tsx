@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { projects } from "@/lib/projects";
 import { getPublishedCaseStudies } from "@/lib/content";
 import { WorkArchive } from "@/components/work/WorkArchive";
+import { LineBullet } from "@/components/ui/LineBullet";
 
 export const metadata: Metadata = {
   title: "Work",
@@ -16,8 +17,8 @@ export default function WorkIndexPage() {
   return (
     <div className="shell pt-40 pb-20">
       <div className="max-w-3xl mb-16">
-        <p className="log mb-5">
-          <span className="text-[var(--color-accent)]">Index</span> &nbsp; Work
+        <p className="sign-type mb-5">
+          <LineBullet /> Index · Work
         </p>
         <h1 className="display text-[clamp(48px,9vw,128px)] text-[var(--color-ink)]">
           Selected work.

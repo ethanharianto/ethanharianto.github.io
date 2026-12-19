@@ -1,32 +1,25 @@
 import type { Metadata } from "next";
+import { LineBullet } from "@/components/ui/LineBullet";
 
 export const metadata: Metadata = {
   title: "Now",
   description: "What I'm working on right now, updated occasionally.",
 };
 
-const LAST_UPDATED = "Apr 2026";
+const LAST_UPDATED = "Dec 2026";
 
 const nowItems = [
   {
-    heading: "Finishing the Stanford MS CS",
-    body: "Taking the last quarter of the MS CS program at Stanford. Focused on ML systems, RL, and distributed infra. Graduating spring 2026 with both the BS and the coterminal MS.",
+    heading: "Forward deployed engineering at Perficient",
+    body: "Associate Forward Deployed Engineer on the AI Solutions team since September 2026.",
   },
   {
-    heading: "Veridian",
-    body: "Continuing to ship on Veridian — math-mistake analysis for classrooms — focused on the verification step of the mistake-analysis pipeline and the shared design system across the teacher and student apps.",
+    heading: "Living in Astoria",
+    body: "Moved to New York for the job. Learning the city one stop at a time.",
   },
   {
-    heading: "Looking for my next role",
-    body: "Actively looking for summer 2026 and full-time 2026 roles. Most interested in ML systems, developer tools, and deeply-crafted products at teams where the bar for taste and engineering rigor is equally high.",
-  },
-  {
-    heading: "Reading",
-    body: "Re-reading “Designing Data-Intensive Applications.” Working through recent RL-for-LLMs papers (RLVR, process rewards) with an eye for what actually transfers to production.",
-  },
-  {
-    heading: "Building for fun",
-    body: "A small set of Raycast extensions and a personal writing pipeline. Nothing shipped publicly yet.",
+    heading: "Rebuilt this site",
+    body: "The homepage is now a night train from Stanford to Astoria, drawn in SVG and driven by plain scroll.",
   },
 ];
 
@@ -34,8 +27,8 @@ export default function NowPage() {
   return (
     <div className="shell pt-40 pb-20">
       <div className="max-w-3xl mb-16">
-        <p className="log mb-5">
-          <span className="text-[var(--color-accent)]">Status</span> &nbsp; /now
+        <p className="sign-type mb-5">
+          <LineBullet /> Status · /now
         </p>
         <h1 className="display text-[clamp(48px,9vw,128px)] text-[var(--color-ink)]">
           What I'm on, right now.

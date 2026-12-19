@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { LineBullet } from "@/components/ui/LineBullet";
 
 export const metadata: Metadata = {
   title: "Uses",
@@ -66,8 +67,8 @@ export default function UsesPage() {
   return (
     <div className="shell pt-40 pb-20">
       <div className="max-w-3xl mb-16">
-        <p className="log mb-5">
-          <span className="text-[var(--color-accent)]">Setup</span> &nbsp; /uses
+        <p className="sign-type mb-5">
+          <LineBullet /> Setup · /uses
         </p>
         <h1 className="display text-[clamp(48px,9vw,128px)] text-[var(--color-ink)]">
           Tools I actually use.

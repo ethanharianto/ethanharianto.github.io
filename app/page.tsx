@@ -1,19 +1,9 @@
-import { Hero } from "@/components/home/Hero";
-import { SelectedWork } from "@/components/home/SelectedWork";
-import { AboutBlurb } from "@/components/home/AboutBlurb";
-import { ExperienceStrip } from "@/components/home/ExperienceStrip";
-import { WritingPreview } from "@/components/home/WritingPreview";
-import { ContactBlock } from "@/components/home/ContactBlock";
+import { Ride } from "@/components/ride/Ride";
+import { getPublishedCaseStudies, getWriting } from "@/lib/content";
 
 export default function HomePage() {
-  return (
-    <>
-      <Hero />
-      <SelectedWork />
-      <AboutBlurb />
-      <ExperienceStrip />
-      <WritingPreview />
-      <ContactBlock />
-    </>
-  );
+  const posts = getWriting()
+    .slice(0, 3)
+    .map((p) => ({ slug: p.slug, title: p.frontmatter.title, date: p.frontmatter.date }));
+  return <Ride posts={posts} caseStudies={getPublishedCaseStudies().map((s) => s.slug)} />;
 }

@@ -4,6 +4,7 @@ import { ArrowUpRight } from "lucide-react";
 
 import { getWriting } from "@/lib/content";
 import { site } from "@/lib/site";
+import { LineBullet } from "@/components/ui/LineBullet";
 
 export const metadata: Metadata = {
   title: "Writing",
@@ -17,8 +18,8 @@ export default function WritingIndexPage() {
   return (
     <div className="shell pt-40 pb-20">
       <div className="max-w-3xl mb-16">
-        <p className="log mb-5">
-          <span className="text-[var(--color-accent)]">Index</span> &nbsp; Writing
+        <p className="sign-type mb-5">
+          <LineBullet /> Index · Writing
         </p>
         <h1 className="display text-[clamp(48px,9vw,128px)] text-[var(--color-ink)]">
           Notes from the workbench.

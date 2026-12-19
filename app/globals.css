@@ -43,6 +43,9 @@
   /* Darkened only where cyan sits on navy, where it drops to 6.88:1. */
   --color-accent-dim: #0094b4;
 
+  /* Sodium lamps: the station sign, platform lights, lit windows. */
+  --color-sodium: #ffb347;
+
   /* Newsreader carries display AND prose. Geist Sans is gone entirely. */
   --font-serif: var(--font-newsreader), Georgia, "Times New Roman", serif;
   --font-sans: var(--font-newsreader), Georgia, "Times New Roman", serif;
@@ -345,24 +348,6 @@
   }
 }
 
-/* Marquee */
-.marquee {
-  display: flex;
-  gap: 3.5rem;
-  width: max-content;
-  animation: marquee 48s linear infinite;
-  will-change: transform;
-}
-
-@keyframes marquee {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
-}
-
 /* Reduced motion gates every infinite animation in one place.
    Previously only .grain was gated — .caret and .marquee ran forever
    for everyone, and every component that did check useReducedMotion
@@ -372,9 +357,6 @@
     display: none;
   }
   .caret {
-    animation: none;
-  }
-  .marquee {
     animation: none;
   }
   html {
@@ -499,4 +481,458 @@ html.lenis {
   border: 0;
   border-top: 1px solid var(--color-hairline);
   margin: 3em 0;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   THE RIDE — homepage. Scrolling down moves the train sideways.
+   Without JS, or in a window too short for it, the stops are plain
+   stacked sections. The live layout needs JS and 560px of height;
+   keep the height in step with LIVE in components/ride/Ride.tsx.
+   ───────────────────────────────────────────────────────────── */
+
+.line-bullet {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5em;
+  height: 1.5em;
+  border-radius: 50%;
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  font-family: var(--font-mono);
+  font-size: 0.72em;
+  font-weight: 700;
+  line-height: 1;
+  vertical-align: 0.12em;
+}
+
+/* Inner-page headers set like station signage. */
+.sign-type {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-sodium);
+  text-shadow: 0 0 12px rgba(255, 179, 71, 0.45);
+}
+
+.ride-window,
+.ride-pole,
+.ride-sign,
+.ride-map {
+  display: none;
+}
+
+.ride-chapter {
+  width: 100%;
+  max-width: 1280px;
+  margin-inline: auto;
+  padding: clamp(96px, 14vh, 160px) clamp(16px, 4vw, 40px);
+  border-top: 1px solid var(--color-hairline);
+}
+.ride-chapter:first-child {
+  border-top: 0;
+}
+
+.ride-meta,
+.ride-kicker,
+.ride-tags {
+  font-family: var(--font-mono);
+  font-size: var(--text-log);
+  letter-spacing: 0.04em;
+  color: var(--color-subtle);
+}
+.ride-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 1.6rem;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+}
+.ride-kicker {
+  margin-bottom: 0.9rem;
+}
+.ride-title {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-variation-settings: "opsz" 72;
+  font-size: clamp(34px, 4.6vw, 68px);
+  line-height: 1;
+  letter-spacing: -0.026em;
+  color: var(--color-ink);
+  max-width: 14ch;
+}
+.ride-title-hero {
+  font-size: clamp(42px, 6vw, 96px);
+}
+.ride-body {
+  margin-top: 1.4rem;
+  max-width: 46ch;
+  font-size: clamp(16px, 1.25vw, 19px);
+  line-height: 1.55;
+  color: var(--color-muted);
+}
+.ride-tags {
+  margin-top: 1.1rem;
+}
+.ride-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem 2.4rem;
+  margin-top: 1.6rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-hairline-strong);
+}
+.ride-facts dt {
+  font-family: var(--font-mono);
+  font-size: var(--text-log);
+  color: var(--color-subtle);
+}
+.ride-facts dd {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--color-ink);
+}
+.ride-jobs {
+  margin-top: 1.6rem;
+  max-width: 34rem;
+  border-top: 1px solid var(--color-hairline-strong);
+}
+.ride-jobs > * {
+  display: grid;
+  grid-template-columns: minmax(8rem, 1fr) 2fr;
+  gap: 1rem;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--color-hairline);
+}
+.ride-jobs dt {
+  color: var(--color-ink);
+}
+.ride-jobs dd {
+  color: var(--color-muted);
+  font-size: 15px;
+}
+.ride-jobs dd span {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: var(--text-log);
+  color: var(--color-subtle);
+}
+.ride-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.6rem;
+  margin-top: 1.8rem;
+}
+.ride-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding-bottom: 2px;
+  border-bottom: 1px solid var(--color-hairline-strong);
+  color: var(--color-ink);
+  transition: border-color 0.2s var(--ease-out-expo), color 0.2s var(--ease-out-expo);
+}
+.ride-link:hover {
+  color: var(--color-sodium);
+  border-bottom-color: var(--color-sodium);
+}
+
+@media (scripting: enabled) and (min-height: 560px) {
+  .ride {
+    height: calc(var(--span-screens) * 100vh);
+  }
+
+  /* The car. */
+  .ride-stage {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    overflow: hidden;
+    background:
+      radial-gradient(120% 60% at 50% 0%, rgba(255, 179, 71, 0.05), transparent 60%),
+      linear-gradient(#121418, #0c0d10);
+  }
+
+  .ride-window {
+    display: block;
+    position: absolute;
+    inset: 132px 2.5vw 104px;
+    border-radius: 28px;
+    overflow: hidden;
+    background: #090b14;
+    box-shadow:
+      0 0 0 10px #171a20,
+      0 0 0 11px rgba(250, 243, 221, 0.07),
+      0 30px 80px rgba(0, 0, 0, 0.6);
+  }
+  /* Glass: a little reflection, and the rounded rubber seal. */
+  .ride-window::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    box-shadow: inset 0 0 0 3px #050608, inset 0 0 90px rgba(0, 0, 0, 0.55);
+    background: linear-gradient(115deg, transparent 38%, rgba(250, 243, 221, 0.035) 44%, transparent 52%);
+  }
+
+  .ride-scenery,
+  .ride-scene {
+    position: absolute;
+    inset: 0;
+  }
+  .ride-sky-suburb {
+    background: linear-gradient(#141a30, #3b3350 55%, #a8624a);
+  }
+  .ride-sky-transit {
+    background: linear-gradient(#080b14, #10182a 60%, #1d2438);
+  }
+  .ride-sky-queens {
+    background: linear-gradient(#0a0e1c, #16203a 55%, #3a3550);
+  }
+  .ride-stars {
+    position: absolute;
+    inset: 0 0 auto;
+  }
+  .ride-layer {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 900px;
+    width: 7200px;
+    transform-origin: 0 100%;
+    scale: var(--sc, 1);
+    will-change: transform;
+  }
+  .ride-layer svg {
+    display: block;
+  }
+
+  /* One platform per stop, sliding past faster than anything else. */
+  .ride-platforms {
+    position: absolute;
+    inset: auto 0 0;
+    height: 17%;
+  }
+  .ride-platform {
+    position: absolute;
+    inset: 0;
+    transform: translateX(calc((var(--k) - var(--pos)) * 240%));
+    background:
+      linear-gradient(var(--color-sodium), var(--color-sodium)) 0 18% / 100% 4px no-repeat,
+      linear-gradient(#1a1b20, #0c0c0f);
+    box-shadow: 0 -1px 0 rgba(250, 243, 221, 0.12);
+  }
+  .ride-platform::before {
+    /* Lamp posts. */
+    content: "";
+    position: absolute;
+    inset: -260% 0 100%;
+    background: repeating-linear-gradient(90deg, transparent 0 calc(25% - 4px), #0b0b0e calc(25% - 4px) 25%);
+    -webkit-mask: linear-gradient(transparent 10%, #000 14%);
+    mask: linear-gradient(transparent 10%, #000 14%);
+  }
+  .ride-board {
+    position: absolute;
+    right: 8%;
+    bottom: 135%;
+    padding: 6px 14px;
+    background: #0e1014;
+    border: 1px solid rgba(250, 243, 221, 0.18);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--color-ink);
+    white-space: nowrap;
+  }
+
+  /* Darkens the glass behind the text. */
+  .ride-scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(6, 7, 11, 0.9) 0%, rgba(6, 7, 11, 0.72) 38%, transparent 70%);
+  }
+
+  .ride-pole {
+    display: block;
+    position: absolute;
+    top: 120px;
+    bottom: 92px;
+    right: 34%;
+    width: 12px;
+    background: linear-gradient(90deg, #2b2e35, #8d8f94 40%, #3a3d44 70%, #16181c);
+    box-shadow: 8px 0 24px rgba(0, 0, 0, 0.6);
+  }
+
+  .ride-sign {
+    display: block;
+    position: absolute;
+    top: 74px;
+    left: 50%;
+    translate: -50% 0;
+    width: min(620px, 92vw);
+    padding: 10px 18px;
+    border-radius: 6px;
+    background: #0b0907;
+    box-shadow: inset 0 0 0 3px #17130e, 0 0 0 1px rgba(255, 179, 71, 0.12), 0 10px 30px rgba(0, 0, 0, 0.6);
+    font-family: var(--font-mono);
+    font-size: clamp(12px, 1.4vw, 17px);
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    line-height: 1.5;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--color-sodium);
+    opacity: calc(0.3 + 0.7 * var(--lamp, 1));
+    text-shadow: 0 0 calc(12px * var(--lamp, 1)) rgba(255, 179, 71, 0.7);
+  }
+  /* The dot-matrix grid over the lamps. */
+  .ride-sign::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(circle, transparent 50%, rgba(11, 9, 7, 0.6) 58%) 0 0 / 3px 3px;
+  }
+
+  .ride-chapters {
+    position: absolute;
+    inset: 132px 2.5vw 104px;
+    display: grid;
+    padding: clamp(24px, 4vw, 64px);
+    pointer-events: none;
+  }
+  .ride-chapter {
+    grid-area: 1 / 1;
+    align-self: center;
+    max-width: 40rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    opacity: var(--o);
+    pointer-events: auto;
+  }
+  .ride-chapter:not([data-live]) {
+    visibility: hidden;
+  }
+
+  .ride-map {
+    display: block;
+    position: absolute;
+    left: 2.5vw;
+    right: 2.5vw;
+    bottom: 22px;
+  }
+  .ride-map ol {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(var(--n), 1fr);
+  }
+  /* The line, and how far along it the train is. */
+  .ride-map ol::before,
+  .ride-map ol::after {
+    content: "";
+    position: absolute;
+    top: 5px;
+    left: calc(50% / var(--n));
+    right: calc(50% / var(--n));
+    height: 2px;
+    background: var(--color-hairline-strong);
+  }
+  .ride-map ol::after {
+    background: var(--color-accent);
+    transform-origin: 0 50%;
+    transform: scaleX(calc(var(--pos) / (var(--n) - 1)));
+  }
+  .ride-map a {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-align: center;
+    color: var(--color-subtle);
+    transition: color 0.2s;
+  }
+  .ride-map a:hover,
+  .ride-map [aria-current] a {
+    color: var(--color-ink);
+  }
+  .ride-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid var(--color-accent);
+    background: var(--color-canvas);
+  }
+  .ride-map [aria-current] .ride-dot {
+    background: var(--color-accent);
+    box-shadow: 0 0 0 4px rgba(0, 180, 216, 0.2);
+  }
+  .ride-map-count {
+    display: none;
+  }
+}
+
+/* Phone: text at the foot of the window, only the current stop on the map. */
+@media (scripting: enabled) and (min-height: 560px) and (max-width: 767px) {
+  .ride-window,
+  .ride-chapters {
+    inset: 118px 12px 64px;
+  }
+  .ride-chapters {
+    padding: 20px;
+  }
+  .ride-chapter {
+    align-self: end;
+  }
+  .ride-scrim {
+    background: linear-gradient(0deg, rgba(6, 7, 11, 0.94) 0%, rgba(6, 7, 11, 0.8) 55%, transparent 85%);
+  }
+  .ride-pole,
+  .ride-board {
+    display: none;
+  }
+  .ride-sign {
+    top: 72px;
+  }
+  .ride-title {
+    font-size: clamp(28px, 8vw, 40px);
+  }
+  .ride-body {
+    font-size: 15px;
+  }
+  .ride-map {
+    bottom: 16px;
+  }
+  .ride-map ol {
+    display: block;
+  }
+  .ride-map ol::before,
+  .ride-map ol::after,
+  .ride-map .ride-dot,
+  .ride-map li:not([aria-current]) {
+    display: none;
+  }
+  .ride-map a {
+    flex-direction: row;
+    justify-content: center;
+  }
+  .ride-map-count {
+    display: inline;
+    color: var(--color-accent);
+  }
 }
