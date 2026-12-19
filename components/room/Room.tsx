@@ -78,7 +78,12 @@ export function Room({ caseStudies }: { caseStudies: string[] }) {
       try {
         const scene = import("./scene");
         const late = new Promise<null>((r) => setTimeout(() => r(null), 600));
-        const [{ createRoom }, report] = await Promise.all([scene, Promise.race([weatherP.current, late]), document.fonts.ready]);
+        const [{ createRoom }, report, assets] = await Promise.all([
+          scene,
+          Promise.race([weatherP.current, late]),
+          scene.then((m) => m.loadAssets()),
+          document.fonts.ready,
+        ]);
         if (cancelled || !host.current) return;
         const css = getComputedStyle(document.documentElement);
         const picks = ["pantheon-webrtc", "rl-prompt-compression", "veridian"]
@@ -86,11 +91,13 @@ export function Room({ caseStudies }: { caseStudies: string[] }) {
           .filter((p) => p !== undefined);
         handle.current = createRoom({
           host: host.current,
+          assets,
           debugEl: debugEl.current!,
           reduced: matchMedia("(prefers-reduced-motion: reduce)").matches,
           // ?weather=rain|snow|none previews a sky, for testing
           weather: (new URLSearchParams(location.search).get("weather") as "rain" | "snow" | "none" | null) ?? precipitation(report, Date.now()),
-          night: nightness(nycHour(Date.now())),
+          // ?hour=0..23 previews another time of day, for testing
+          night: nightness(Number(new URLSearchParams(location.search).get("hour") ?? nycHour(Date.now()))),
           books: room.books.map((b) => ({ title: b.title, author: b.author, note: b.note.text })),
           records: room.records.map((r) => r.artist),
           projects: picks.map((p) => ({ title: p.title, tags: p.tags })),

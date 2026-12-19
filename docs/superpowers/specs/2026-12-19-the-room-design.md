@@ -20,7 +20,7 @@ The homepage becomes **Ethan's Astoria apartment at 2am**, a real-time 3D room. 
 ## Non-goals
 - No Marvel characters, suits, logos or names. Their *themes* (the engineer's late-night workshop, the young photographer in New York, carrying the weight quietly) inform the mood only.
 - No book covers, album art, song files or passages from the books. Spines show plain set titles. Records are plain sleeves in colours of our choosing. Music plays only through Spotify's official embed.
-- No Blender or GLB asset pipeline: all geometry and materials are built in code.
+- ~~No Blender or GLB asset pipeline: all geometry and materials are built in code.~~ Superseded 2026-12-19, see Revision 1.
 - No walking around. The visitor sits at a fixed vantage point with limited look-around, and inspects objects.
 - No changes to inner pages beyond what the room needs.
 
@@ -102,3 +102,13 @@ The ride (`components/ride/*`, `lib/ride/{travel,parallax,stops,sign}.ts` and th
 - Headless Chrome at 1440×900, 1366×768 and 390×844, plus reduced motion and JS-off. Check that each object opens, Escape returns, the dock works by keyboard, and `D` toggles.
 - Measure first room frame, idle fps and draw calls, and report them against the budget.
 - A pass with the `no-ai-design-slop` checklist over screenshots.
+
+## Revision 1 (2026-12-19): cinematic, not blocky
+
+Ethan: the 3D "looks like Roblox rather than Ethan Harianto". He picked a **cinematic photo** look and **code + CC0 assets**.
+
+- The room shell, light, shaders, city, train, hologram and every interaction stay in code.
+- Hero props are Poly Haven CC0 scans (arm lamp, rangefinder camera, lounge chair, two plants, picture frame, cassette player, wrench), and floor, wall, rug and wood are scanned PBR surfaces. Compressed with gltf-transform (meshopt + WebP) into `public/room/`, about 2.6 MB, loaded before the first frame.
+- Every code box is rounded; surfaces use metre-scaled UVs. Prewar details: herringbone floor, plaster, tall baseboard, crown, a radiator.
+- Light: AgX tone mapping, window sky light throwing the mullions, half-resolution GTAO on wide screens, a film grade (fringing, split tone, lifted blacks, grain).
+- Cost control: static boxes merged per material; shadow maps redraw only when a caster moves.
