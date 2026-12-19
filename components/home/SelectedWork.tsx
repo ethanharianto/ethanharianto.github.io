@@ -6,7 +6,7 @@ import { ArrowUpRight } from "lucide-react";
 
 import type { Project } from "@/lib/projects";
 import { SectionHeader } from "@/components/ui/SectionHeader";
-import { CursorPreview } from "@/components/ui/CursorPreview";
+import { useState } from "react";
 import { useSiteContent } from "@/components/providers/ContentProvider";
 
 interface SelectedWorkProps {

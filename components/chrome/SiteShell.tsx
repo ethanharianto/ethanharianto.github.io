@@ -6,7 +6,13 @@ import { CommandPalette } from "./CommandPalette";
 import { LenisProvider } from "./LenisProvider";
 import { Grain } from "./Grain";
 
-export function SiteShell({ children }: { children: React.ReactNode }) {
+export function SiteShell({
+  children,
+  footer,
+}: {
+  children: React.ReactNode;
+  footer?: React.ReactNode;
+}) {
   const [cmdkOpen, setCmdkOpen] = useState(false);
   return (
     <LenisProvider>
