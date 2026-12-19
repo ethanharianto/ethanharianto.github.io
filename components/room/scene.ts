@@ -36,7 +36,8 @@ export interface RoomOptions {
 }
 
 export interface RoomHandle {
-  focus: (id: ObjectId | null, panelPx: number) => void;
+  /** cover: how much of the canvas the panel hides, from the right (desktop) and from the bottom (phone sheet) */
+  focus: (id: ObjectId | null, cover: { x: number; y: number }) => void;
   pickBook: (k: number | null) => void;
   setDebug: (on: boolean) => void;
   state: (s: string) => void;
@@ -939,9 +940,9 @@ export function createRoom(o: RoomOptions): RoomHandle {
   composer.addPass(grain);
 
   /* camera: framing, look-around, tweens between poses */
-  let panelPx = 0,
-    panelFrom = 0,
-    panelTo = 0;
+  const panel = { x: 0, y: 0 },
+    panelFrom = { x: 0, y: 0 },
+    panelTo = { x: 0, y: 0 };
   const from = { pos: BASE.pos.clone(), target: BASE.target.clone() };
   let to = BASE;
   let tw = 1; // tween progress, 1 = settled
@@ -974,7 +975,8 @@ export function createRoom(o: RoomOptions): RoomHandle {
     const k = ease(tw);
     camera.position.lerpVectors(from.pos, to.pos, k);
     curTarget.lerpVectors(from.target, to.target, k);
-    panelPx = panelFrom + (panelTo - panelFrom) * k;
+    panel.x = panelFrom.x + (panelTo.x - panelFrom.x) * k;
+    panel.y = panelFrom.y + (panelTo.y - panelFrom.y) * k;
     // look-around only from the seat
     const free = focusId === null && tw === 1 && !o.reduced;
     const range = narrow() ? 0.35 : 0.14;
@@ -991,7 +993,8 @@ export function createRoom(o: RoomOptions): RoomHandle {
     );
     const w = o.host.clientWidth,
       h = o.host.clientHeight;
-    if (panelPx > 0.5) camera.setViewOffset(w, h, panelPx / 2, 0, w, h);
+    // shift the frame so the focused object sits centred in what the panel leaves visible
+    if (panel.x > 0.5 || panel.y > 0.5) camera.setViewOffset(w, h, panel.x / 2, panel.y / 2, w, h);
     else camera.clearViewOffset();
   }
 
@@ -1132,11 +1135,11 @@ export function createRoom(o: RoomOptions): RoomHandle {
   });
 
   return {
-    focus(id, px) {
+    focus(id, cover) {
       from.pos.copy(camera.position);
       from.target.copy(curTarget);
-      panelFrom = panelPx;
-      panelTo = id ? px : 0;
+      Object.assign(panelFrom, panel);
+      Object.assign(panelTo, id ? cover : { x: 0, y: 0 });
       to = id ? POSES[id] : BASE;
       focusId = id;
       tw = 0;

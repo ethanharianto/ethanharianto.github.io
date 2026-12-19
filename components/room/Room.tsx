@@ -110,7 +110,7 @@ export function Room({ caseStudies }: { caseStudies: string[] }) {
           },
         });
         setMode("live");
-        if (openIdRef.current) handle.current.focus(openIdRef.current, matchMedia("(min-width: 900px)").matches ? PANEL_PX : 0);
+        if (openIdRef.current) handle.current.focus(openIdRef.current, cover());
       } catch (err) {
         console.error("The room could not be built; showing the still.", err);
         if (!cancelled) setMode("still");
@@ -124,6 +124,11 @@ export function Room({ caseStudies }: { caseStudies: string[] }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [now === null]);
 
+  // what the panel hides: a side panel on desktop, a bottom sheet on phones
+  function cover() {
+    return matchMedia("(min-width: 900px)").matches ? { x: PANEL_PX, y: 0 } : { x: 0, y: panel.current?.offsetHeight ?? 0 };
+  }
+
   function open(id: ObjectId, from: HTMLElement | null) {
     // opened from the canvas: return focus to the matching dock button
     opener.current = from ?? document.querySelector<HTMLElement>(`.room-dock [data-id="${id}"]`);
@@ -135,10 +140,10 @@ export function Room({ caseStudies }: { caseStudies: string[] }) {
     const h = handle.current;
     h?.state(view.mode === "idle" ? "idle" : `${view.mode} ${view.id}`);
     if (view.mode === "going") {
-      h?.focus(view.id as ObjectId, matchMedia("(min-width: 900px)").matches ? PANEL_PX : 0);
+      h?.focus(view.id as ObjectId, cover());
       if (view.id === "books") h?.pickBook(book);
     }
-    if (view.mode === "returning") h?.focus(null, 0);
+    if (view.mode === "returning") h?.focus(null, { x: 0, y: 0 });
     // no room to tween: settle at once
     if (!h && (view.mode === "going" || view.mode === "returning")) dispatch({ type: "arrived" });
     // eslint-disable-next-line react-hooks/exhaustive-deps
