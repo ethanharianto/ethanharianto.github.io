@@ -9,6 +9,10 @@ function isFresh(r: WeatherReport, now: number) {
   return age >= -HOUR / 12 && age < 28 * HOUR && Number.isFinite(r.temperature);
 }
 
+/** First line of the sign: the stop you're at, or the one ahead while moving. */
+export const leadFor = (names: string[], t: { i: number; f: number }) =>
+  t.f > 0 ? `Next — ${names[t.i + 1]}` : names[t.i];
+
 /** The sign's three-line loop: where you are, NYC weather, status. `mix` is lamp brightness. */
 export function signLine(
   seconds: number,

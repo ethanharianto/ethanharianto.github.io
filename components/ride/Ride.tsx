@@ -9,13 +9,14 @@ import { Slot } from "@/components/ui/Slot";
 import { LineBullet } from "@/components/ui/LineBullet";
 import { ride } from "@/lib/copy";
 import { LAYERS, layerShift } from "@/lib/ride/parallax";
+import { leadFor } from "@/lib/ride/sign";
 import { buildStops, type SceneKind, type Stop } from "@/lib/ride/stops";
 import { progressForStop, progressFrom, smoothstep, travel } from "@/lib/ride/travel";
 import { Scenery } from "./Scenery";
 import { StationSign } from "./StationSign";
 
 /** Must match the live-layout media query in globals.css. */
-const LIVE = "(min-height: 560px)";
+const LIVE = "(scripting: enabled) and (min-height: 560px)";
 const SCENES: SceneKind[] = ["suburb", "transit", "queens"];
 
 interface Post {
@@ -32,7 +33,7 @@ export function Ride({ posts, caseStudies }: { posts: Post[]; caseStudies: strin
   const track = useRef<HTMLDivElement>(null);
   const jumpTo = useRef<(k: number) => void>(() => {});
   const [live, setLive] = useState(0);
-  const [moving, setMoving] = useState(false);
+  const [lead, setLead] = useState(stops[0].name);
   const [announce, setAnnounce] = useState("");
 
   useEffect(() => {
@@ -65,7 +66,7 @@ export function Ride({ posts, caseStudies }: { posts: Post[]; caseStudies: strin
       for (const [k, v] of Object.entries(vars)) el.style.setProperty(k, String(v));
 
       setLive(t.live);
-      setMoving(t.f > 0);
+      setLead(leadFor(stops.map((s) => s.name), t));
       if (t.f === 0 && t.i !== announced) {
         // The first stop is the page itself: nothing to announce on load.
         if (announced !== -1) setAnnounce(`Stop ${t.i + 1} of ${n}: ${stops[t.i].name}`);
@@ -120,7 +121,8 @@ export function Ride({ posts, caseStudies }: { posts: Post[]; caseStudies: strin
     /* ── Anchors: /about, /experience and /contact redirect here ── */
     const fromHash = () => {
       const k = stops.findIndex((s) => `#${s.id}` === location.hash);
-      if (k < 0) return;
+      // In the stacked layout the browser's own anchor scroll is already right.
+      if (k < 0 || !liveLayout.matches) return;
       instant(topFor(k));
       // Drop the hash so back/forward restore the scroll position instead of re-jumping.
       history.replaceState(history.state, "", location.pathname + location.search);
@@ -163,9 +165,6 @@ export function Ride({ posts, caseStudies }: { posts: Post[]; caseStudies: strin
     ...Object.fromEntries(SCENES.map((s) => [`--scene-${s}`, s === stops[0].scene ? 1 : 0])),
     ...Object.fromEntries(stops.map((_, k) => [`--o${k}`, k === 0 ? 1 : 0])),
   };
-
-  const next = stops[live + (moving ? 0 : 1)];
-  const lead = moving && next ? `Next — ${next.name}` : stops[live].name;
 
   return (
     <div ref={track} className="ride" style={initial as CSSProperties}>

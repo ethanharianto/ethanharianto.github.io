@@ -11,12 +11,25 @@ import { site as siteDefault } from "@/lib/site";
 import { experience as experienceDefault } from "@/lib/experience";
 import { projects as projectsDefault } from "@/lib/projects";
 
-import { contentFields } from "./schema";
+import { contentFields, SAVE_VERSION } from "./schema";
+
+/**
+ * Saves made before SAVE_VERSION stored every field, defaults included.
+ * Their blank slots were unwritten todos, and these were the defaults then;
+ * neither was an edit, so both fall through to today's copy.
+ */
+const LEGACY_DEFAULTS: Record<string, string> = {
+  "site.title": "Ethan Harianto — Stanford CS '26",
+  "site.description": "Stanford CS '26. Software engineer.",
+  "site.location": "San Francisco Bay Area",
+};
+const isLegacy = (overrides: Record<string, string>, key: string) =>
+  overrides._v !== SAVE_VERSION && (overrides[key] === "" || overrides[key] === LEGACY_DEFAULTS[key]);
 
 /** Plain string field: the override wins whenever it's non-empty,
  * otherwise fall back to whatever the site originally shipped with. */
 function val(overrides: Record<string, string>, key: string, fallback: string): string {
-  const v = overrides[key];
+  const v = isLegacy(overrides, key) ? undefined : overrides[key];
   return typeof v === "string" && v.length > 0 ? v : fallback;
 }
 
@@ -26,7 +39,7 @@ function val(overrides: Record<string, string>, key: string, fallback: string): 
  * saved value, so the placeholder stays meaningful even after a save. */
 function slot(overrides: Record<string, string>, key: string): CopySlot {
   const field = contentFields.find((f) => f.key === key);
-  const v = overrides[key] ?? field?.default;
+  const v = (isLegacy(overrides, key) ? undefined : overrides[key]) ?? field?.default;
   const text = typeof v === "string" && v.trim().length > 0 ? v : null;
   return { text, hint: field?.hint };
 }

@@ -213,3 +213,21 @@ export function defaultContentMap(): Record<string, string> {
   for (const f of contentFields) map[f.key] = f.default;
   return map;
 }
+
+/** Marks a save made by the current editor (see `isLegacy` in shape.ts). */
+export const SAVE_VERSION = "2";
+const MAX_FIELD_LENGTH = 20000;
+
+/**
+ * What the admin save route writes. Only known keys, only strings, and
+ * only values that differ from the code default, so a save never freezes
+ * today's defaults over tomorrow's copy.
+ */
+export function toSaved(body: Record<string, unknown>): Record<string, string> {
+  const saved: Record<string, string> = {};
+  for (const field of contentFields) {
+    const value = body[field.key];
+    if (typeof value === "string" && value !== field.default) saved[field.key] = value.slice(0, MAX_FIELD_LENGTH);
+  }
+  return { ...saved, _v: SAVE_VERSION };
+}

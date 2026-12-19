@@ -808,6 +808,9 @@ html.lenis {
     position: absolute;
     inset: 132px 2.5vw 104px;
     display: grid;
+    /* Hidden chapters share the cell; without this the tallest one sets its height. */
+    grid-template-rows: minmax(0, 1fr);
+    overflow: clip;
     padding: clamp(24px, 4vw, 64px);
     pointer-events: none;
   }
@@ -823,6 +826,16 @@ html.lenis {
   }
   .ride-chapter:not([data-live]) {
     visibility: hidden;
+  }
+  /* Size type by the window's height too, so a laptop screen fits a whole stop. */
+  .ride-title {
+    font-size: min(4.6vw, 7.5vh, 68px);
+  }
+  .ride-title-hero {
+    font-size: min(6vw, 9vh, 96px);
+  }
+  .ride-body {
+    font-size: clamp(15px, min(1.25vw, 2.2vh), 19px);
   }
 
   .ride-map {

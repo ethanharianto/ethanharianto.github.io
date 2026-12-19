@@ -49,3 +49,12 @@ test("rejects malformed weather", () => {
   for (const bad of [null, "x", {}, payload(1797683400, "4", 3), payload("x", 4, 3), payload(1e20, 4, 3), payload(1, 4, null)])
     assert.equal(toReport(bad), null);
 });
+
+import { leadFor } from "../lib/ride/sign.ts";
+test("names the stop ahead while moving, the current one while parked", () => {
+  const names = ["Stanford", "Pantheon", "Astoria"];
+  assert.equal(leadFor(names, { i: 0, f: 0 }), "Stanford");
+  assert.equal(leadFor(names, { i: 0, f: 0.1 }), "Next — Pantheon");
+  assert.equal(leadFor(names, { i: 0, f: 0.8 }), "Next — Pantheon");
+  assert.equal(leadFor(names, { i: 2, f: 0 }), "Astoria");
+});
