@@ -75,8 +75,8 @@ export default function CvPage() {
             Ethan Harianto.
           </h1>
           <p className="mt-6 text-[17px] md:text-[19px] leading-relaxed text-[var(--color-muted)]">
-            Stanford MS &amp; BS CS&nbsp;&apos;26. Pear Prime&nbsp;&apos;26. Based
-            in the San Francisco Bay Area.
+            Forward deployed engineer at Perficient. Stanford MS &amp; BS
+            CS&nbsp;&apos;26. Based in New York.
           </p>
         </div>
         <div className="flex flex-wrap gap-3">

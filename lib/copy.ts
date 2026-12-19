@@ -1,10 +1,7 @@
 /**
  * Every line of prose on the site, in one file.
  *
- * The rule for this file: structure and facts are filled in, argument
- * is not. Anything marked `TODO` is deliberately blank — the argument
- * is Ethan's to write, and a sentence written for him is a sentence
- * that sounds like him until it doesn't.
+ * The homepage copy here is a first draft written for Ethan to edit.
  *
  * `null` means "not written yet". Components render a visible
  * placeholder for it in dev so a gap shows up on the page rather than
@@ -30,33 +27,26 @@ export const hero = {
    */
   headline: "Someone has to fix it. Why not me?",
 
-  lede: todo(
-    "Two or three lines. What you are, and the throughline across the " +
-      "work below. Resist listing projects here — the work section is " +
-      "40 lines down.",
-  ),
+  lede: {
+    text:
+      "I'm a forward deployed engineer. I go where the system is breaking and stay until it isn't. " +
+      "So far that's meant a real-time voice pipeline, a classroom app, and a reward function that was rewarding the wrong thing.",
+  } as CopySlot,
 
-  /**
-   * The evidence row. Keys are filled in because they're structural;
-   * the third value is the availability claim, which is a positioning
-   * decision, not a fact.
-   */
   evidence: [
-    { k: "graduating", v: "Stanford CS '26" },
-    { k: "joining", v: "Pear Prime '26" },
-    { k: "looking for", v: null },
+    { k: "studied", v: "Stanford CS '26" },
+    { k: "works at", v: "Perficient" },
+    { k: "based in", v: "Astoria, Queens" },
   ],
+};
 
-  /** The curve's x-axis. Structural: five phases of one run. */
-  phases: [
-    "the bug nobody filed",
-    "the constraint",
-    "the build",
-    "what has to hold",
-    "shipped",
-  ],
+/* ── The ride ──────────────────────────────────────────────────── */
 
-  marquee: ["systems", "interfaces", "models", "machines"],
+export const ride = {
+  /** Project stops, in travel order. */
+  projectSlugs: ["pantheon-webrtc", "rl-prompt-compression", "veridian"],
+  /** Third line of the station sign. */
+  status: "FDE at Perficient",
 };
 
 /* ── About ─────────────────────────────────────────────────────── */
@@ -95,9 +85,10 @@ export const aboutProse: CopySlot[] = [
 /* ── Contact ───────────────────────────────────────────────────── */
 
 export const contact = {
-  headline: todo("The ask. Short enough to set at 160px."),
-  body: todo("What you're looking for, and what makes an email worth " +
-             "reading."),
+  headline: { text: "Something broken? Tell me." } as CopySlot,
+  body: {
+    text: "This is my stop. The best emails come with a real problem in them.",
+  } as CopySlot,
 };
 
 /* ── Social card ───────────────────────────────────────────────── */
@@ -138,11 +129,11 @@ export const sections = {
   },
   writing: {
     label: "Writing",
-    title: todo("Optional. Same note as above."),
+    title: { text: "Latest writing." } as CopySlot,
     description: todo("Optional. What you write about, and why."),
   },
   experience: {
     label: "Experience",
-    title: todo("Optional. Or leave blank — the dates and titles say it."),
+    title: { text: "Where I've worked." } as CopySlot,
   },
 };

@@ -1,11 +1,11 @@
 export const site = {
   name: "Ethan Harianto",
   shortName: "Ethan",
-  title: "Ethan Harianto — Stanford CS '26",
-  description: "Stanford CS '26. Software engineer.",
+  title: "Ethan Harianto — Forward Deployed Engineer",
+  description: "Forward deployed engineer at Perficient. Stanford CS '26. New York.",
   url: "https://ethanharianto.com",
   email: "eharianto@stanford.edu",
-  location: "San Francisco Bay Area",
+  location: "New York, NY",
   social: {
     github: "https://github.com/ethanharianto",
     linkedin: "https://linkedin.com/in/ethan-harianto",

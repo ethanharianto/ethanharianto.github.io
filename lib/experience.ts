@@ -1,4 +1,6 @@
 export interface ExperienceEntry {
+  /** Admin overrides are saved under this. "0"–"2" predate it; never renumber. */
+  id: string;
   company: string;
   title: string;
   location: string;
@@ -11,6 +13,17 @@ export interface ExperienceEntry {
 
 export const experience: ExperienceEntry[] = [
   {
+    id: "perficient",
+    company: "Perficient",
+    title: "Associate Forward Deployed Engineer",
+    location: "New York, NY",
+    period: "Sep 2026 – Present",
+    description: "Forward deployed engineering in AI Solutions.",
+    achievements: [],
+    technologies: [],
+  },
+  {
+    id: "0",
     company: "Pantheon Lab",
     title: "Junior Software Developer",
     location: "Hong Kong SAR",
@@ -25,6 +38,7 @@ export const experience: ExperienceEntry[] = [
     technologies: ["Go", "Next.js", "WebRTC", "System Architecture"],
   },
   {
+    id: "1",
     company: "Develop for Good",
     title: "Engineering Lead",
     location: "Remote",
@@ -38,6 +52,7 @@ export const experience: ExperienceEntry[] = [
     technologies: ["WordPress", "JavaScript", "Workflow Automation"],
   },
   {
+    id: "2",
     company: "Stanford PinCS Lab",
     title: "Research Assistant",
     location: "Stanford, CA",

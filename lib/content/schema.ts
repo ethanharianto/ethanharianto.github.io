@@ -18,8 +18,6 @@ export interface ContentField {
   hint?: string;
 }
 
-const evidenceLookingFor = hero.evidence.find((e) => e.k === "looking for");
-
 /**
  * Every editable string on the site, in one flat list. Built from the
  * same modules the components already read (`lib/copy`, `lib/site`,
@@ -44,15 +42,6 @@ export const contentFields: ContentField[] = [
     default: hero.lede.text ?? "",
     slot: true,
     hint: hero.lede.hint,
-  },
-  {
-    key: "hero.lookingFor",
-    label: "Looking for",
-    group: "Hero",
-    type: "text",
-    default: evidenceLookingFor?.v ?? "",
-    slot: true,
-    hint: 'Shown in the evidence row, e.g. "summer 2026 internships".',
   },
 
   // About
@@ -181,16 +170,16 @@ export const contentFields: ContentField[] = [
   { key: "site.email", label: "Email", group: "Site", type: "text", default: site.email },
 
   // Experience
-  ...experience.flatMap((e, i): ContentField[] => [
+  ...experience.flatMap((e): ContentField[] => [
     {
-      key: `experience.${i}.description`,
+      key: `experience.${e.id}.description`,
       label: `${e.company} — description`,
       group: "Experience",
       type: "textarea",
       default: e.description,
     },
     {
-      key: `experience.${i}.achievements`,
+      key: `experience.${e.id}.achievements`,
       label: `${e.company} — achievements (one per line)`,
       group: "Experience",
       type: "textarea",

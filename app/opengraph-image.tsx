@@ -83,7 +83,7 @@ export default async function OGImage() {
               lineHeight: 1.4,
             }}
           >
-            Ethan Harianto — Pear Prime &apos;26 · Stanford MS &amp; BS CS &apos;26.
+            Ethan Harianto — Forward Deployed Engineer · Stanford MS &amp; BS CS &apos;26.
           </div>
         </div>
 

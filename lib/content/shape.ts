@@ -20,14 +20,14 @@ function val(overrides: Record<string, string>, key: string, fallback: string): 
   return typeof v === "string" && v.length > 0 ? v : fallback;
 }
 
-/** Slot field: an empty override means "not written" — same as the
- * original `todo()` — so it renders as `null`, not as literal empty
+/** Slot field: no override falls back to the default. A saved empty
+ * one means "not written" and renders as `null`, not as literal empty
  * text. The hint always comes from the schema default, never from the
  * saved value, so the placeholder stays meaningful even after a save. */
 function slot(overrides: Record<string, string>, key: string): CopySlot {
-  const v = overrides[key];
-  const text = typeof v === "string" && v.trim().length > 0 ? v : null;
   const field = contentFields.find((f) => f.key === key);
+  const v = overrides[key] ?? field?.default;
+  const text = typeof v === "string" && v.trim().length > 0 ? v : null;
   return { text, hint: field?.hint };
 }
 
@@ -42,12 +42,7 @@ export function buildResolvedContent(overrides: Record<string, string>) {
   const resolvedHero = {
     headline: val(overrides, "hero.headline", heroDefault.headline),
     lede: slot(overrides, "hero.lede"),
-    evidence: heroDefault.evidence.map((e) => ({
-      k: e.k,
-      v: e.k === "looking for" ? slot(overrides, "hero.lookingFor").text : e.v,
-    })),
-    phases: heroDefault.phases,
-    marquee: heroDefault.marquee,
+    evidence: heroDefault.evidence,
   };
 
   const resolvedAbout = {
@@ -95,10 +90,10 @@ export function buildResolvedContent(overrides: Record<string, string>) {
     email: val(overrides, "site.email", siteDefault.email),
   };
 
-  const resolvedExperience = experienceDefault.map((e, i) => ({
+  const resolvedExperience = experienceDefault.map((e) => ({
     ...e,
-    description: val(overrides, `experience.${i}.description`, e.description),
-    achievements: val(overrides, `experience.${i}.achievements`, e.achievements.join("\n"))
+    description: val(overrides, `experience.${e.id}.description`, e.description),
+    achievements: val(overrides, `experience.${e.id}.achievements`, e.achievements.join("\n"))
       .split("\n")
       .map((s) => s.trim())
       .filter(Boolean),

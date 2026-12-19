@@ -26,7 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
     description: resolvedSite.description,
     keywords: [
       "Ethan Harianto",
-      "Software Engineer",
+      "Forward Deployed Engineer",
       "Systems Engineering",
       "Machine Learning",
       "Pear Prime",
@@ -69,10 +69,11 @@ const personJsonLd = {
     "@type": "CollegeOrUniversity",
     name: "Stanford University",
   },
-  jobTitle: "Software Engineer",
+  jobTitle: "Associate Forward Deployed Engineer",
+  worksFor: { "@type": "Organization", name: "Perficient" },
   address: {
     "@type": "PostalAddress",
-    addressLocality: "San Francisco Bay Area",
+    addressLocality: "New York",
     addressCountry: "US",
   },
 };
