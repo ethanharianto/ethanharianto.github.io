@@ -6,6 +6,7 @@ import { X } from "lucide-react";
 import { useSiteContent } from "@/components/providers/ContentProvider";
 import { room } from "@/lib/copy";
 import { step } from "@/lib/room/inspect";
+import { LAYERS, layerDefaults, type LayerId } from "@/lib/room/layers";
 import { nightness, nycHour } from "@/lib/room/sky";
 import { precipitation, isFresh, type WeatherReport } from "@/lib/room/weather";
 import type { ObjectId, RoomHandle } from "./scene";
@@ -43,7 +44,11 @@ export function Room({ caseStudies }: { caseStudies: string[] }) {
   const [report, setReport] = useState<WeatherReport | null>(null);
   const [now, setNow] = useState<number | null>(null);
   const host = useRef<HTMLDivElement>(null);
-  const debugEl = useRef<HTMLPreElement>(null);
+  const debugEl = useRef<HTMLDivElement>(null);
+  const statsEl = useRef<HTMLPreElement>(null);
+  const graphEl = useRef<HTMLCanvasElement>(null);
+  const [layers, setLayers] = useState(layerDefaults);
+  const [available, setAvailable] = useState<LayerId[]>([]);
   const label = useRef<HTMLDivElement>(null);
   const handle = useRef<RoomHandle | null>(null);
   const opener = useRef<HTMLElement | null>(null);
@@ -92,7 +97,7 @@ export function Room({ caseStudies }: { caseStudies: string[] }) {
         handle.current = createRoom({
           host: host.current,
           assets,
-          debugEl: debugEl.current!,
+          debug: { root: debugEl.current!, stats: statsEl.current!, graph: graphEl.current! },
           reduced: matchMedia("(prefers-reduced-motion: reduce)").matches,
           // ?weather=rain|snow|none previews a sky, for testing
           weather: (new URLSearchParams(location.search).get("weather") as "rain" | "snow" | "none" | null) ?? precipitation(report, Date.now()),
@@ -117,6 +122,8 @@ export function Room({ caseStudies }: { caseStudies: string[] }) {
           },
         });
         setMode("live");
+        setAvailable(handle.current.layers);
+        setLayers(layerDefaults());
         if (openIdRef.current) handle.current.focus(openIdRef.current, cover());
       } catch (err) {
         console.error("The room could not be built; showing the still.", err);
@@ -192,13 +199,36 @@ export function Room({ caseStudies }: { caseStudies: string[] }) {
     report && now !== null && isFresh(report, now) ? `${Math.round(report.temperature)}°C${report.condition ? ` · ${report.condition.toLowerCase()}` : ""}` : null;
 
   return (
-    <section className="room" data-mode={mode} data-open={openId ? "" : undefined} aria-labelledby="room-name">
+    <section className="room" data-mode={mode} data-open={openId ? "" : undefined} data-debug={debug ? "" : undefined} aria-labelledby="room-name">
       <div className="room-still" aria-hidden>
         <span className="room-needle" />
       </div>
       <div ref={host} className="room-canvas" />
       <div ref={label} className="room-label" hidden aria-hidden />
-      <pre ref={debugEl} className="room-debug" hidden aria-label="Debug view" />
+      <div ref={debugEl} className="room-debug" hidden role="region" aria-label="How this room is rendered" data-lenis-prevent>
+        <p className="room-debug-title">How this is made</p>
+        <pre ref={statsEl} />
+        <canvas ref={graphEl} width={240} height={44} aria-label="Frame times, last two seconds" role="img" />
+        <ul className="room-layers">
+          {LAYERS.filter((l) => available.includes(l.id)).map((l) => (
+            <li key={l.id}>
+              <button
+                type="button"
+                aria-pressed={layers[l.id]}
+                onClick={() => {
+                  const on = !layers[l.id];
+                  setLayers((x) => ({ ...x, [l.id]: on }));
+                  handle.current?.setLayer(l.id, on);
+                }}
+              >
+                <span className="room-layer-name">{l.label}</span>
+                <span className="room-layer-what">{l.what}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+        <p className="room-debug-note">Three.js, written by hand. Switch a layer off to see what it adds. D or Esc to close.</p>
+      </div>
 
       <div className="room-overlay">
         <p className="room-where">
@@ -221,9 +251,9 @@ export function Room({ caseStudies }: { caseStudies: string[] }) {
           </button>
         ))}
         {mode === "live" ? (
-          <span className="room-hint" aria-hidden>
-            D · debug
-          </span>
+          <button type="button" className="room-hint" aria-pressed={debug} aria-keyshortcuts="D" onClick={() => setDebug((d) => !d)}>
+            D · how it’s made
+          </button>
         ) : null}
       </nav>
 

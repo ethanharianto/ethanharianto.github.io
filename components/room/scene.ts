@@ -12,6 +12,7 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 import { trainAt } from "@/lib/room/train";
 import { FrameStats } from "@/lib/room/stats";
+import type { LayerId } from "@/lib/room/layers";
 
 /**
  * Ethan's Astoria apartment at 2am, built in code. Units are metres:
@@ -63,7 +64,8 @@ export type ObjectId = "books" | "records" | "camera" | "corkboard" | "workbench
 export interface RoomOptions {
   host: HTMLElement;
   assets: RoomAssets;
-  debugEl: HTMLElement;
+  /** the debug view: its root, the stats readout and the frame-time graph */
+  debug: { root: HTMLElement; stats: HTMLElement; graph: HTMLCanvasElement };
   reduced: boolean;
   weather: "rain" | "snow" | "none";
   night: number;
@@ -85,6 +87,10 @@ export interface RoomHandle {
   focus: (id: ObjectId | null, cover: { x: number; y: number }) => void;
   pickBook: (k: number | null) => void;
   setDebug: (on: boolean) => void;
+  /** switch one render layer on or off, live */
+  setLayer: (id: LayerId, on: boolean) => void;
+  /** the layers this device renders (contact shadows are wide-screen only) */
+  layers: LayerId[];
   state: (s: string) => void;
   dispose: () => void;
 }
@@ -373,6 +379,7 @@ export function createRoom(o: RoomOptions): RoomHandle {
   const tickers: ((t: number, dt: number) => void)[] = [];
 
   /** Put a scanned prop on a surface: base at y, centred on x/z, at its real size unless a height is given. */
+  const props: THREE.Object3D[] = [];
   const place = (id: keyof RoomAssets["models"], x: number, y: number, z: number, rotY: number, parent: THREE.Object3D = scene, height?: number) => {
     const m = o.assets.models[id];
     if (height) m.scale.multiplyScalar(height / new THREE.Box3().setFromObject(m).getSize(new THREE.Vector3()).y);
@@ -384,6 +391,7 @@ export function createRoom(o: RoomOptions): RoomHandle {
     g.position.set(x, y, z);
     g.rotation.y = rotY;
     parent.add(g);
+    props.push(g);
     m.traverse((n) => {
       if ((n as THREE.Mesh).isMesh) n.castShadow = n.receiveShadow = true;
     });
@@ -391,13 +399,16 @@ export function createRoom(o: RoomOptions): RoomHandle {
   };
 
   /* materials: scanned surfaces, tiled in metres (see metricUV) */
+  const scanned: { mat: THREE.MeshStandardMaterial; maps: Partial<Record<"map" | "normalMap" | "roughnessMap" | "aoMap", THREE.Texture | null>>; roughness: number }[] = [];
   const surface = (s: Surface, metres: number, extra: THREE.MeshStandardMaterialParameters = {}) => {
     const t = (src: THREE.Texture) => {
       const c = src.clone();
       c.repeat.setScalar(1 / metres);
       return c;
     };
-    return new THREE.MeshStandardMaterial({ map: t(s.diff), normalMap: t(s.nor), roughnessMap: t(s.arm), aoMap: t(s.arm), roughness: 1, metalness: 0, ...extra });
+    const mat = new THREE.MeshStandardMaterial({ map: t(s.diff), normalMap: t(s.nor), roughnessMap: t(s.arm), aoMap: t(s.arm), roughness: 1, metalness: 0, ...extra });
+    scanned.push({ mat, maps: { map: mat.map, normalMap: mat.normalMap, roughnessMap: mat.roughnessMap, aoMap: mat.aoMap }, roughness: 1 });
+    return mat;
   };
   const S = o.assets.surfaces;
   // prewar Astoria: painted plaster, herringbone oak
@@ -1342,13 +1353,12 @@ export function createRoom(o: RoomOptions): RoomHandle {
   const onCancel = () => (down = null);
   el2.addEventListener("pointercancel", onCancel);
 
-  /* debug view */
+  /* debug view: live stats, a frame-time graph, and the layers switched one by one */
   let debug = false;
   let viewState = "idle";
   const stats = new FrameStats(120);
   const wireOriginal = new Map<THREE.Material, boolean>();
-  function setDebug(on: boolean) {
-    debug = on;
+  function setWire(on: boolean) {
     scene.traverse((m) => {
       const mats = (m as THREE.Mesh).material;
       if (!mats) return;
@@ -1358,14 +1368,38 @@ export function createRoom(o: RoomOptions): RoomHandle {
         (mat as THREE.MeshBasicMaterial).wireframe = on || wireOriginal.get(mat)!;
       }
     });
-    o.debugEl.hidden = !on;
+  }
+  const recompile = () =>
+    scene.traverse((m) => {
+      const mats = (m as THREE.Mesh).material;
+      if (mats) for (const mat of Array.isArray(mats) ? mats : [mats]) mat.needsUpdate = true;
+    });
+  function setLayer(id: LayerId, on: boolean) {
+    if (id === "props") props.forEach((g) => (g.visible = on));
+    if (id === "textures")
+      for (const s of scanned) {
+        Object.assign(s.mat, on ? s.maps : { map: null, normalMap: null, roughnessMap: null, aoMap: null });
+        s.mat.roughness = on ? s.roughness : 0.8;
+        s.mat.needsUpdate = true;
+      }
+    if (id === "shadows") (renderer.shadowMap.enabled = on), recompile();
+    if (id === "ao" && gtao) gtao.enabled = on;
+    if (id === "bloom") bloom.enabled = on;
+    if (id === "grade") grain.enabled = on;
+    if (id === "wireframe") setWire(on);
+    shadowsDirty = true;
+  }
+  function setDebug(on: boolean) {
+    debug = on;
+    o.debug.root.hidden = !on;
   }
   let lastDebug = 0;
+  const graph = o.debug.graph.getContext("2d")!;
   function writeDebug(now: number) {
     if (!debug || now - lastDebug < 250) return;
     lastDebug = now;
     const r = renderer.info.render;
-    o.debugEl.textContent = [
+    o.debug.stats.textContent = [
       `fps        ${stats.fps.toFixed(0)}`,
       `frame ms   p50 ${stats.p50.toFixed(1)}  p95 ${stats.p95.toFixed(1)}`,
       `draws      ${r.calls}`,
@@ -1378,6 +1412,18 @@ export function createRoom(o: RoomOptions): RoomHandle {
       `compile    ${(timings.compile ?? 0).toFixed(0)} ms`,
       `first draw ${(timings.firstFrame ?? 0).toFixed(0)} ms after navigation`,
     ].join("\n");
+    // one bar per frame, 0–50 ms tall; the line is the 60fps budget
+    const { width: gw, height: gh } = o.debug.graph;
+    graph.clearRect(0, 0, gw, gh);
+    const ms = stats.recent;
+    const bw = gw / 120;
+    ms.forEach((v, i) => {
+      graph.fillStyle = v <= 17.5 ? "#3fb98a" : v <= 34 ? "#e0a43a" : "#e0573a";
+      const bh = Math.min(gh, (v / 50) * gh);
+      graph.fillRect(i * bw, gh - bh, Math.max(1, bw - 1), bh);
+    });
+    graph.fillStyle = "rgba(127,227,245,0.6)";
+    graph.fillRect(0, gh - (16.7 / 50) * gh, gw, 1);
   }
 
   /* the loop: paused when hidden or scrolled away */
@@ -1453,6 +1499,8 @@ export function createRoom(o: RoomOptions): RoomHandle {
       books.forEach((b, i) => (b.target = i === k ? 1 : 0));
     },
     setDebug,
+    setLayer,
+    layers: ["props", "textures", "shadows", ...(gtao ? (["ao"] as const) : []), "bloom", "grade", "wireframe"],
     state: (s) => (viewState = s),
     dispose() {
       disposed = true;

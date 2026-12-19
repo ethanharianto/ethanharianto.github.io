@@ -101,3 +101,17 @@ test("opening the object already on its way there does not restart the move", ()
   const v: View = { mode: "going", id: "books" };
   assert.equal(step(v, { type: "open", id: "books" }), v);
 });
+
+test("FrameStats.recent keeps the last N samples, oldest first", () => {
+  const s = new FrameStats(3);
+  for (const ms of [10, 20, 30, 40]) s.push(ms);
+  assert.deepEqual([...s.recent], [20, 30, 40]);
+});
+
+test("debug layers start with everything on except the wireframe", async () => {
+  const { LAYERS, layerDefaults } = await import("../lib/room/layers.ts");
+  const d = layerDefaults();
+  assert.equal(Object.keys(d).length, LAYERS.length);
+  assert.equal(d.wireframe, false);
+  assert.ok(LAYERS.filter((l) => l.id !== "wireframe").every((l) => d[l.id]));
+});
