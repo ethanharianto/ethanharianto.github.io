@@ -1,9 +1,13 @@
-import { Ride } from "@/components/ride/Ride";
-import { getPublishedCaseStudies, getWriting } from "@/lib/content";
+import { Room } from "@/components/room/Room";
+import { Plain } from "@/components/room/Facets";
+import { getPublishedCaseStudies } from "@/lib/content";
 
 export default function HomePage() {
-  const posts = getWriting()
-    .slice(0, 3)
-    .map((p) => ({ slug: p.slug, title: p.frontmatter.title, date: p.frontmatter.date }));
-  return <Ride posts={posts} caseStudies={getPublishedCaseStudies().map((s) => s.slug)} />;
+  const caseStudies = getPublishedCaseStudies().map((s) => s.slug);
+  return (
+    <>
+      <Room caseStudies={caseStudies} />
+      <Plain caseStudies={caseStudies} />
+    </>
+  );
 }

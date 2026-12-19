@@ -19,7 +19,7 @@ const nowItems = [
   },
   {
     heading: "Rebuilt this site",
-    body: "The homepage is now a night train from Stanford to Astoria, drawn in SVG and driven by plain scroll.",
+    body: "The homepage is now my apartment in Astoria at night, built in Three.js. Press D there to see how.",
   },
 ];
 

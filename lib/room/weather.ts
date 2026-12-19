@@ -30,3 +30,18 @@ export function toReport(json: unknown): WeatherReport | null {
     condition: CONDITIONS.find(([from, to]) => code >= from && code <= to)?.[2] ?? "",
   };
 }
+
+const HOUR = 3_600_000;
+
+/** A report under 28h old with a real temperature; anything else is not shown. */
+export function isFresh(r: WeatherReport, now: number) {
+  const age = now - Date.parse(r.ts);
+  return age >= -HOUR / 12 && age < 28 * HOUR && Number.isFinite(r.temperature);
+}
+
+/** What the window shows. Untrusted or stale weather is a dry night. */
+export function precipitation(r: WeatherReport | null, now: number): "rain" | "snow" | "none" {
+  if (!r || !isFresh(r, now)) return "none";
+  if (r.condition === "SNOW") return "snow";
+  return ["RAIN", "DRIZZLE", "STORM"].includes(r.condition) ? "rain" : "none";
+}

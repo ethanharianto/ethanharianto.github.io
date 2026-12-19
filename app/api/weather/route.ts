@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { toReport } from "@/lib/ride/weather";
+import { toReport } from "@/lib/room/weather";
 
 export const revalidate = 1800;
 

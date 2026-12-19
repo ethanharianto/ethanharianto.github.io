@@ -1,15 +1,11 @@
 "use client";
 
 import { useEffect } from "react";
-import { usePathname } from "next/navigation";
 import Lenis from "lenis";
 
 export function LenisProvider({ children }: { children: React.ReactNode }) {
-  // The homepage ride derives its state from native scroll; smoothing fights it.
-  const onRide = usePathname() === "/";
-
   useEffect(() => {
-    if (onRide) return;
+    if (typeof window === "undefined") return;
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
@@ -34,7 +30,7 @@ export function LenisProvider({ children }: { children: React.ReactNode }) {
       cancelAnimationFrame(rafId);
       lenis.destroy();
     };
-  }, [onRide]);
+  }, []);
 
   return <>{children}</>;
 }

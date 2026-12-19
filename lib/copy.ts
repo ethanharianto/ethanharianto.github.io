@@ -40,13 +40,29 @@ export const hero = {
   ],
 };
 
-/* ── The ride ──────────────────────────────────────────────────── */
+/* ── The room ──────────────────────────────────────────────────── */
 
-export const ride = {
-  /** Project stops, in travel order. */
-  projectSlugs: ["pantheon-webrtc", "rl-prompt-compression", "veridian"],
-  /** Third line of the station sign. */
-  status: "FDE at Perficient",
+/**
+ * The apartment on the homepage. Each object is one side of you.
+ * Notes are yours to write: why it matters, in a line or two. Do not
+ * quote the books or lyrics here; those belong to their authors.
+ */
+export const room = {
+  books: [
+    { id: "golden-son", title: "Golden Son", author: "Pierce Brown", note: todo("Why Golden Son stays with you.") },
+    { id: "speaker-for-the-dead", title: "Speaker for the Dead", author: "Orson Scott Card", note: todo("Why Speaker for the Dead stays with you.") },
+    { id: "house-of-hades", title: "The House of Hades", author: "Rick Riordan", note: todo("Why The House of Hades stays with you.") },
+  ],
+  records: [
+    // spotifyUrl: an open.spotify.com/album/… or /track/… link. Without one, no player shows.
+    { id: "dominic-fike", artist: "Dominic Fike", pick: null as string | null, spotifyUrl: null as string | null, note: todo("Which record, and why.") },
+    { id: "twenty-one-pilots", artist: "Twenty One Pilots", pick: null as string | null, spotifyUrl: null as string | null, note: todo("Which record, and why.") },
+    { id: "yours-truly", artist: "Ariana Grande", pick: "Yours Truly" as string | null, spotifyUrl: null as string | null, note: todo("Why Yours Truly.") },
+  ],
+  /** Your NYC photographs, in public/photos/room/. The camera only appears once there is one. */
+  photos: [] as { src: string; alt: string; caption?: string }[],
+  /** The Polaroid on the corkboard, e.g. "/photos/room/ethan.jpg". */
+  portrait: null as string | null,
 };
 
 /* ── About ─────────────────────────────────────────────────────── */

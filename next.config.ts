@@ -10,8 +10,8 @@ const config: NextConfig = {
     return [
       { source: "/projects", destination: "/work", permanent: true },
       { source: "/projects/:slug", destination: "/work/:slug", permanent: true },
-      { source: "/about", destination: "/#about", permanent: true },
-      { source: "/experience", destination: "/#experience", permanent: true },
+      { source: "/about", destination: "/#who", permanent: true },
+      { source: "/experience", destination: "/#work", permanent: true },
       { source: "/skills", destination: "/cv", permanent: true },
       { source: "/contact", destination: "/#contact", permanent: true },
       {
