@@ -59,6 +59,10 @@ export const room = {
     // picks are your most-played album per artist in your Spotify history; swap if another means more
     { id: "dominic-fike", artist: "Dominic Fike", pick: "Don't Forget About Me, Demos" as string | null, spotifyUrl: "https://open.spotify.com/album/05jbNkYoEQdjVDHEHtg1gY" as string | null, note: todo("Why Don't Forget About Me, Demos.") },
     { id: "twenty-one-pilots", artist: "Twenty One Pilots", pick: "Blurryface" as string | null, spotifyUrl: "https://open.spotify.com/album/3cQO7jp5S9qLBoIVtbkSM1" as string | null, note: todo("Why Blurryface.") },
+    { id: "fred-again", artist: "Fred again..", pick: "Actual Life 3 (January 1 - September 9 2022)" as string | null, spotifyUrl: "https://open.spotify.com/album/5q2iMctlDvEMYVIawF6Vop" as string | null, note: todo("Why Actual Life 3.") },
+    { id: "kota-the-friend", artist: "Kota the Friend", pick: "EVERYTHING" as string | null, spotifyUrl: "https://open.spotify.com/album/0cMxALtiABnT1kIuA1wgsQ" as string | null, note: todo("Why EVERYTHING.") },
+    // the album isn't searchable via Spotify's API here, so this is your most-played track off it
+    { id: "jean-dawson", artist: "Jean Dawson", pick: "Prize Fighter" as string | null, spotifyUrl: "https://open.spotify.com/track/0CnzuwAURBgG4Zd7vsR19w" as string | null, note: todo("Why Prize Fighter.") },
   ],
   /** Your NYC photographs, in public/photos/room/. The camera only appears once there is one. */
   photos: [] as { src: string; alt: string; caption?: string }[],

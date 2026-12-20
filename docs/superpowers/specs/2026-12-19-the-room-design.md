@@ -9,7 +9,7 @@ The homepage becomes **Ethan's Astoria apartment at 2am**, a real-time 3D room. 
 - A real-time Three.js room that reads as a lived-in New York apartment at night. One window looks onto the city, with the elevated train passing at eye level.
 - Interactive objects, each opening one facet:
   - **Bookshelf:** *Golden Son*, *Speaker for the Dead* and *The House of Hades*. Pull one out and read Ethan's note on it.
-  - **Record player:** Dominic Fike, Twenty One Pilots. Drop the needle and a Spotify embed plays.
+  - **Record player:** Dominic Fike, Twenty One Pilots, Fred again.., Kota the Friend, Jean Dawson. Drop the needle and a Spotify embed plays.
   - **Camera:** Ethan's NYC photographs.
   - **Corkboard:** a Polaroid of Ethan, plus who he is now (Perficient, FDE, Astoria).
   - **Workbench:** the projects, as holograms, linking to `/work`.
@@ -80,7 +80,7 @@ The ride (`components/ride/*`, `lib/ride/{travel,parallax,stops,sign}.ts` and th
 
 ### Content (`lib/copy.ts`, new `room` block)
 - `books`: `[{ title, author, note: CopySlot }]` for *Golden Son* (Pierce Brown), *Speaker for the Dead* (Orson Scott Card) and *The House of Hades* (Rick Riordan). Notes are `todo()` for Ethan.
-- `records`: `[{ artist, title, spotifyUrl, note: CopySlot }]` for Dominic Fike and Twenty One Pilots (*Yours Truly* is Abby Jimenez's novel, so it is a book). Picks default to the most-played album in Ethan's Spotify history; notes come from Ethan (`todo()` until then; with no URL the embed is hidden).
+- `records`: `[{ artist, title, spotifyUrl, note: CopySlot }]` for Dominic Fike, Twenty One Pilots, Fred again.., Kota the Friend and Jean Dawson (*Yours Truly* is Abby Jimenez's novel, so it is a book). Picks default to the most-played album in Ethan's Spotify history; notes come from Ethan (`todo()` until then; with no URL the embed is hidden).
 - `photos`: files in `public/photos/room/` plus a `{ src, alt, caption? }` list. Placeholders until Ethan supplies a folder. The portrait for the corkboard is `public/photos/room/ethan.jpg`.
 - The existing hero headline and lede, Perficient/Astoria facts and contact copy are reused.
 

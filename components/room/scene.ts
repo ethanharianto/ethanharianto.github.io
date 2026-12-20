@@ -765,11 +765,11 @@ export function createRoom(o: RoomOptions): RoomHandle {
     tonearm.rotation.y += step;
     if (Math.abs(step) > 1e-5) shadowsDirty = true;
   });
-  const sleeveColors = ["#c9a227", "#b23a48", "#2f6f8f"];
+  const sleeveColors = ["#c9a227", "#b23a48", "#2f6f8f", "#3e6b4a", "#d9cfbd"];
   o.records.forEach((_, k) => {
     // plain sleeves of our own design: a colour, a shape, the artist's name
     const sleeve = canvasTex(256, 256, (g, w) => {
-      g.fillStyle = sleeveColors[k % 3];
+      g.fillStyle = sleeveColors[k % sleeveColors.length];
       g.fillRect(0, 0, w, w);
       g.fillStyle = "rgba(0,0,0,0.22)";
       g.beginPath();
@@ -781,7 +781,7 @@ export function createRoom(o: RoomOptions): RoomHandle {
       g.font = `20px ${o.fonts.mono}`;
       g.fillText(o.records[k].toUpperCase(), 18, w - 22);
     });
-    const s = new THREE.Mesh(new THREE.BoxGeometry(0.31, 0.31, 0.006), [0, 1, 2, 3, 4, 5].map((f) => std(f === 4 ? "#ffffff" : sleeveColors[k % 3], 0.85, 0, f === 4 ? { map: sleeve } : {})));
+    const s = new THREE.Mesh(new THREE.BoxGeometry(0.31, 0.31, 0.006), [0, 1, 2, 3, 4, 5].map((f) => std(f === 4 ? "#ffffff" : sleeveColors[k % sleeveColors.length], 0.85, 0, f === 4 ? { map: sleeve } : {})));
     s.position.set(-0.74 + k * 0.012, 0.92, 0.12 + k * 0.012);
     player.parent!.add(s);
     s.rotation.x = -0.16;
