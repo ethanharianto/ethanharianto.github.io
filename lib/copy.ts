@@ -52,12 +52,13 @@ export const room = {
     { id: "golden-son", title: "Golden Son", author: "Pierce Brown", note: todo("Why Golden Son stays with you.") },
     { id: "speaker-for-the-dead", title: "Speaker for the Dead", author: "Orson Scott Card", note: todo("Why Speaker for the Dead stays with you.") },
     { id: "house-of-hades", title: "The House of Hades", author: "Rick Riordan", note: todo("Why The House of Hades stays with you.") },
+    { id: "yours-truly", title: "Yours Truly", author: "Abby Jimenez", note: todo("Why Yours Truly stays with you.") },
   ],
   records: [
     // spotifyUrl: an open.spotify.com/album/… or /track/… link. Without one, no player shows.
-    { id: "dominic-fike", artist: "Dominic Fike", pick: null as string | null, spotifyUrl: null as string | null, note: todo("Which record, and why.") },
-    { id: "twenty-one-pilots", artist: "Twenty One Pilots", pick: null as string | null, spotifyUrl: null as string | null, note: todo("Which record, and why.") },
-    { id: "yours-truly", artist: "Ariana Grande", pick: "Yours Truly" as string | null, spotifyUrl: null as string | null, note: todo("Why Yours Truly.") },
+    // picks are your most-played album per artist in your Spotify history; swap if another means more
+    { id: "dominic-fike", artist: "Dominic Fike", pick: "Don't Forget About Me, Demos" as string | null, spotifyUrl: "https://open.spotify.com/album/05jbNkYoEQdjVDHEHtg1gY" as string | null, note: todo("Why Don't Forget About Me, Demos.") },
+    { id: "twenty-one-pilots", artist: "Twenty One Pilots", pick: "Blurryface" as string | null, spotifyUrl: "https://open.spotify.com/album/3cQO7jp5S9qLBoIVtbkSM1" as string | null, note: todo("Why Blurryface.") },
   ],
   /** Your NYC photographs, in public/photos/room/. The camera only appears once there is one. */
   photos: [] as { src: string; alt: string; caption?: string }[],

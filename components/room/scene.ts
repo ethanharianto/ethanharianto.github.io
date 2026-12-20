@@ -818,7 +818,7 @@ export function createRoom(o: RoomOptions): RoomHandle {
     while (x < stop) {
       const w = 0.022 + rnd() * 0.03;
       const h = 0.2 + rnd() * 0.13;
-      // leave a gap on the eye-height shelf for the three real books
+      // leave a gap on the eye-height shelf for the real books (fits four)
       if (rnd() < 0.08 || (li === 2 && x > -0.1 && x < 0.12)) {
         x += li === 2 && x > -0.1 && x < 0.12 ? 0.22 : 0.05;
         continue;
@@ -859,7 +859,7 @@ export function createRoom(o: RoomOptions): RoomHandle {
   place("potted_plant_02", 0.22, levels[4] + 0.0125, 0.01, 0.4, shelf, 0.3);
   place("portable_cassette_player", 0.28, levels[3] + 0.0125, 0.0, -0.25, shelf);
 
-  /* the three real books, on the eye-height shelf, spines out */
+  /* the real books, on the eye-height shelf, spines out */
   interface Book {
     root: THREE.Group;
     cover: THREE.Object3D;
@@ -867,13 +867,13 @@ export function createRoom(o: RoomOptions): RoomHandle {
     k: number;
     target: number;
   }
-  const bookColors = ["#5e1f1f", "#1f2c4a", "#24412f"];
+  const bookColors = ["#5e1f1f", "#1f2c4a", "#24412f", "#4a2f4f"];
   const bw = 0.15,
     bh = 0.23,
     bt = 0.04;
   const books: Book[] = o.books.map((b, k) => {
     const root = new THREE.Group();
-    const color = bookColors[k % 3];
+    const color = bookColors[k % bookColors.length];
     const board = std(color, 0.6);
     const pagesMat = std("#efe6d2", 0.9);
     // reading frame: cover faces +z, spine along x = -bw/2
